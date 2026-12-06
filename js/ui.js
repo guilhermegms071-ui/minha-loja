@@ -22,9 +22,12 @@ window.addEventListener('scene-failed', finish);
 window.addEventListener('scene-failed', () => {
   if ($('.fallback-bottle')) return;
   document.documentElement.classList.add('no-webgl');
-  const mk = cls => Object.assign(new Image(904, 1280), { src: `assets/garrafa-${window.DB?.flavor || 'tradicional'}.webp`, alt: '', className: 'fallback-bottle ' + cls });
-  $('#stage').prepend(mk('in-stage'));
-  $('.hero').append(mk('in-hero'));
+  const mk = (cls, f) => Object.assign(new Image(904, 1280), { src: `assets/garrafa-${f}.webp`, alt: '', className: cls });
+  $('#stage').prepend(mk('fallback-bottle in-stage', window.DB?.flavor || 'tradicional'));
+  // no topo, as duas garrafas lado a lado (a imagem inteira, sem corte)
+  const duo = document.createElement('div'); duo.className = 'fallback-duo';
+  duo.append(mk('', 'tradicional'), mk('', 'defumada'));
+  $('.hero').append(duo);
 });
 window.addEventListener('flavor', e => $$('.fallback-bottle').forEach(i => { i.src = `assets/garrafa-${e.detail}.webp`; }));
 setTimeout(finish, 7000);
@@ -43,7 +46,7 @@ if (!reduced && window.Lenis) {
     requestAnimationFrame(raf);
   }
 } else if (hasG && window.ScrollTrigger) gsap.registerPlugin(ScrollTrigger);
-window.DB = Object.assign(window.DB || {}, { lenis, flavor: 'tradicional', heat: .4, tilt: { x: 0, y: 0, on: 0 } });
+window.DB = Object.assign(window.DB || {}, { lenis, flavor: 'tradicional', heat: .4 });
 
 const goTo = (t, dur = 1.4) => {
   if (lenis) lenis.scrollTo(t, { offset: t.id === 'inicio' ? 0 : -70, duration: dur });
@@ -90,7 +93,7 @@ if (matchMedia('(hover:hover)').matches) {
   addEventListener('pointermove', e => { tx = e.clientX; ty = e.clientY; cur.classList.add('on'); });
   const loop = () => { cx += (tx - cx) * .2; cy += (ty - cy) * .2; cur.style.transform = `translate(${cx}px,${cy}px)`; requestAnimationFrame(loop); };
   loop();
-  document.addEventListener('pointerover', e => cur.classList.toggle('hover', !!e.target.closest('a,button,input,textarea,label,.pour-stage,.dish')));
+  document.addEventListener('pointerover', e => cur.classList.toggle('hover', !!e.target.closest('a,button,input,textarea,label,.pour-stage,.dish,.stage')));
   if (!reduced) $$('.magnetic').forEach(b => {
     b.addEventListener('pointermove', e => {
       const r = b.getBoundingClientRect();
@@ -178,18 +181,34 @@ $('.toggle').addEventListener('keydown', e => {
 });
 setFlavor('tradicional');
 
-/* palco: o ponteiro inclina a garrafa (a cena lê window.DB.tilt) */
+/* palco: arraste para girar a garrafa 360° (a cena lê window.DB.spinDrag / spinThrow / spinHold) */
 const stage = $('#stage');
 const canHover = matchMedia('(hover:hover)').matches;
-$('#stageHint').textContent = canHover ? 'Passe o mouse para inclinar a garrafa' : 'Arraste o dedo para inclinar a garrafa';
-const tiltFrom = e => {
-  const r = stage.getBoundingClientRect();
-  window.DB.tilt = { x: Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width - .5) * 2)), y: Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height - .5) * 2)), on: 1 };
+$('#stageHint').textContent = canHover ? 'Arraste para girar a garrafa 360°' : 'Arraste o dedo para girar a garrafa 360°';
+let drag = null;
+stage.addEventListener('pointerdown', e => {
+  if (e.pointerType === 'mouse' && e.button !== 0) return;
+  drag = { id: e.pointerId, x: e.clientX, t: performance.now(), v: 0 };
+  try { stage.setPointerCapture(e.pointerId); } catch (err) { }
+});
+stage.addEventListener('pointermove', e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  const now = performance.now(), ms = Math.max(8, now - drag.t);
+  const rad = (e.clientX - drag.x) / Math.max(200, stage.clientWidth) * Math.PI * 2.4;
+  window.DB.spinDrag = (window.DB.spinDrag || 0) + rad;
+  window.DB.spinHold = true;
+  drag.v = drag.v * .5 + rad / ms * 1000 * .5;
+  drag.x = e.clientX; drag.t = now;
+  stage.classList.add('dragging');
+});
+const endDrag = e => {
+  if (!drag || (e && e.pointerId !== drag.id)) return;
+  const still = performance.now() - drag.t > 90;          // parou antes de soltar: não arremessa
+  window.DB.spinThrow = still ? 0 : Math.max(-12, Math.min(12, drag.v));
+  window.DB.spinHold = false;
+  drag = null; stage.classList.remove('dragging');
 };
-const prodSec = $('#produtos');
-prodSec.addEventListener('pointermove', tiltFrom);
-prodSec.addEventListener('pointerleave', () => { window.DB.tilt = { x: 0, y: 0, on: 0 }; });
-stage.addEventListener('pointerup', () => { if (!canHover) window.DB.tilt = { x: 0, y: 0, on: 0 }; });
+['pointerup', 'pointercancel', 'lostpointercapture'].forEach(n => stage.addEventListener(n, endDrag));
 
 /* ---------- harmonizador (o que vai bem com cada sabor) ---------- */
 const DISHES = [

@@ -151,7 +151,8 @@ body[data-flavor=defumada] .toggle-pill{transform:translateX(100%)}
 .specs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 22px;padding:14px 0;border-block:1px solid var(--line)}
 .specs dt{font:600 12px/1.2 var(--disp);font-stretch:80%;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}.specs dd{margin:4px 0 0;font-weight:600;white-space:nowrap;font-size:15px}
 .fl-actions{display:flex;flex-wrap:wrap;gap:10px}
-.stage{position:relative;height:min(78vh,720px);touch-action:pan-y}
+.stage{position:relative;height:min(78vh,720px);touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+.stage.dragging{cursor:grabbing}
 .stage-hint{position:absolute;bottom:0;left:50%;transform:translateX(-50%);margin:0;font:600 12px/1 var(--disp);font-stretch:80%;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);white-space:nowrap;padding:10px 14px;border-radius:99px;border:1px solid var(--line);background:rgba(11,6,6,.5)}
 @media(max-width:860px){.prod-grid{grid-template-columns:1fr}.stage{height:64vh;order:-1}.specs dd{white-space:normal}.fl-logo{width:78px}}
 
@@ -343,8 +344,9 @@ body[data-flavor=defumada] .toggle-pill{transform:translateX(100%)}
 /* sem WebGL */
 .fallback-bottle{position:absolute;object-fit:contain;pointer-events:none;filter:drop-shadow(0 30px 60px rgba(227,18,27,.35))}
 .fallback-bottle.in-stage{inset:0;width:100%;height:100%}
-.fallback-bottle.in-hero{right:4vw;top:120px;bottom:40px;width:38%;height:calc(100% - 160px)}
-@media(max-width:860px){.fallback-bottle.in-hero{left:0;right:0;top:84px;bottom:auto;width:100%;height:calc(52vh - 100px)}}
+.fallback-duo{position:absolute;right:4vw;top:120px;bottom:40px;width:40%;display:flex;justify-content:center;pointer-events:none}
+.fallback-duo img{height:100%;width:auto;max-width:none;margin:0 -9%;filter:drop-shadow(0 30px 60px rgba(227,18,27,.35))}
+@media(max-width:860px){.fallback-duo{left:0;right:0;top:84px;bottom:auto;width:100%;height:calc(52vh - 100px)}.fallback-duo img{max-width:56%;object-fit:contain;margin:0}.fallback-duo img:first-child{margin-right:-8%}.fallback-duo img:last-child{margin-left:-8%}}
 
 /* reveal */
 .reveal{opacity:0;transform:translateY(30px)}
