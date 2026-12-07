@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-assets="../assets/">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pimenta da Boa | Natural no sabor. Marcante na mesa.</title>
+<meta name="claude:search" content="Segunda versão do site da Pimenta da Boa, molho de pimenta artesanal: uma gota cai e vira a garrafa em 3D, que gira 360 graus com a rolagem. Capítulos em vermelho e verde para os sabores Tradicional e Defumada, ingredientes numa fileira horizontal, prato interativo para derramar gotas e pedido pelo WhatsApp. Landing page moderna com tipografia gigante e animações de rolagem.">
+<meta name="description" content="Pimenta da Boa: pimenta-malagueta, vinagre e sal. Preparo artesanal, sem conservantes adicionados, em garrafas de vidro retornáveis. Vermelha Tradicional e Verde Defumada.">
+<meta name="theme-color" content="#fef4e3">
+<meta property="og:title" content="Pimenta da Boa | Natural no sabor. Marcante na mesa.">
+<meta property="og:description" content="Pimentas artesanais sem conservantes adicionados, em garrafas de vidro retornáveis.">
+<meta property="og:image" content="../assets/garrafa-tradicional.webp">
+<link rel="preload" href="../assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" as="image" href="../assets/garrafa-tradicional.webp" type="image/webp">
+<link rel="preload" as="image" href="../assets/garrafa-defumada.webp" type="image/webp">
+<link rel="stylesheet" href="css/v2.css">
+<link rel="icon" type="image/png" href="../assets/favicon.png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+</head>
+<body data-flavor="tradicional">
+
+<!-- carregamento -->
+<div class="ld" id="ld" aria-hidden="true">
+  <img class="ld-logo" src="../assets/logo-tradicional.webp" alt="" width="1192" height="1149">
+  <div class="ld-row"><span class="ld-txt">Aquecendo a pimenta</span><span class="ld-num" id="ldNum">000</span></div>
+  <div class="ld-line"><i id="ldBar"></i></div>
+</div>
+
+<canvas id="stage" aria-hidden="true"></canvas>
+<canvas id="stageFg" aria-hidden="true"></canvas>
+<div class="grain" aria-hidden="true"></div>
+<div class="cursor" id="cursor" aria-hidden="true"><span></span></div>
+
+<header class="hd" id="hd">
+  <a href="#inicio" class="hd-brand" aria-label="Pimenta da Boa, voltar ao início">
+    <img src="../assets/logo-tradicional.webp" alt="Pimenta da Boa" width="1192" height="1149">
+  </a>
+  <nav class="hd-nav" aria-label="Seções">
+    <a href="#sabores">Sabores</a>
+    <a href="#alquimia">Alquimia</a>
+    <a href="#derrame">Derrame</a>
+    <a href="#temperos">Temperos</a>
+    <a href="#sustentabilidade">Vidro retornável</a>
+    <a href="#pedido">Pedido</a>
+  </nav>
+  <a href="#pedido" class="pill magnetic">Solicitar cotação</a>
+  <button class="burger" id="burger" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu"><i></i><i></i></button>
+</header>
+<div class="menu" id="menu">
+  <nav aria-label="Menu">
+    <a href="#sabores"><span>01</span>Sabores</a><a href="#tradicional"><span>02</span>Vermelha Tradicional</a><a href="#defumada"><span>03</span>Verde Defumada</a>
+    <a href="#alquimia"><span>04</span>Alquimia</a><a href="#derrame"><span>05</span>Derrame</a><a href="#temperos"><span>06</span>Temperos</a>
+    <a href="#sustentabilidade"><span>07</span>Vidro retornável</a><a href="#pedido"><span>08</span>Pedido e cotação</a><a href="#duvidas"><span>09</span>Dúvidas</a>
+  </nav>
+</div>
+
+<main>
+
+<!-- 1. ABERTURA -->
+<section class="hero" id="inicio" data-pose="hero">
+  <h1 class="sr">Pimenta da Boa: natural no sabor, marcante na mesa.</h1>
+  <div class="hero-grid">
+    <div class="hero-side hero-l">
+      <p class="hero-w" aria-hidden="true"><span class="ch">Pimenta</span></p>
+      <p class="hero-cap">Natural no sabor.<span>Feito no Brasil, com malagueta in natura.</span></p>
+    </div>
+    <span class="slot hero-slot" data-slot="T" aria-hidden="true"></span>
+    <div class="hero-side hero-r">
+      <p class="hero-w" aria-hidden="true"><span class="ch">Da Boa</span></p>
+      <p class="hero-cap">Marcante na mesa.<span>Sem conservantes adicionados.</span></p>
+    </div>
+  </div>
+  <div class="hero-foot">
+    <a href="#sabores" class="hero-cue"><i aria-hidden="true"></i>Role para descobrir</a>
+    <span class="hero-meta">60 ml · Vidro retornável<br>Há mais de 40 anos apimentando paladares</span>
+  </div>
+</section>
+
+<!-- 2. OS DOIS SABORES -->
+<section class="lineup" id="sabores" data-pose="lineup">
+  <div class="lu-head">
+    <p class="kick"><b>01</b>Nossa família de sabores</p>
+    <h2 class="h-xl"><span class="ln">Um sabor para</span><span class="ln">cada momento.</span></h2>
+  </div>
+  <p class="lu-lead">Cada frasco guarda uma pequena alquimia: do perfil clássico ao toque defumado. A Vermelha Tradicional e a Verde Defumada são preparadas artesanalmente, sem adição de conservantes.</p>
+  <div class="lu-stage" aria-hidden="true"><span class="slot" data-slot="T"></span><span class="slot" data-slot="D"></span></div>
+  <div class="lu-sel" role="radiogroup" aria-label="Escolha o sabor">
+    <button type="button" role="radio" id="sel-tradicional" aria-checked="true" data-flavor="tradicional">
+      <span class="n">01</span><b>Tradicional</b><small>Uma ardência clássica</small>
+    </button>
+    <button type="button" role="radio" id="sel-defumada" aria-checked="false" data-flavor="defumada" tabindex="-1">
+      <span class="n">02</span><b>Defumada</b><small>O toque defumado</small>
+    </button>
+  </div>
+</section>
+
+<!-- 3. VERMELHA TRADICIONAL -->
+<section class="chapter ch-red" id="tradicional" data-pose="tradicional" data-flavor="tradicional">
+  <div class="ch-pin">
+    <div class="ch-copy">
+      <p class="kick"><b>02</b>Vermelha Tradicional</p>
+      <h2 class="h-lg">Uma ardência clássica para servir à mesa.</h2>
+      <p class="ch-goes"><span>Vai bem com</span>Petiscos, feijão e caldos.</p>
+      <div class="chips" role="group" aria-label="Pratos para a Vermelha Tradicional">
+        <button type="button" aria-pressed="true" data-t="O clássico de todo dia" data-p="Algumas gotas da Vermelha Tradicional direto no prato acordam o caldo do feijão.">Feijão</button>
+        <button type="button" aria-pressed="false" data-t="Mesa de bar" data-p="Pastel, bolinho, porção: a ardência clássica da Tradicional é a companhia certa dos petiscos.">Petiscos</button>
+        <button type="button" aria-pressed="false" data-t="Na colher" data-p="Uma pitada no preparo e algumas gotas na finalização: o caldo ganha aroma e personalidade.">Caldos</button>
+        <button type="button" aria-pressed="false" data-t="Toque picante no peixe" data-p="Em pequenas quantidades, a malagueta dá um toque picante a peixes e frutos do mar.">Pescados</button>
+      </div>
+      <p class="pair" aria-live="polite"><b>O clássico de todo dia</b>Algumas gotas da Vermelha Tradicional direto no prato acordam o caldo do feijão.</p>
+      <dl class="specs">
+        <div><dt>Volume</dt><dd>60 ml</dd></div>
+        <div><dt>Frasco</dt><dd>Vidro retornável</dd></div>
+        <div><dt>Código</dt><dd>0 602883 881600</dd></div>
+      </dl>
+      <button type="button" class="pill pill-light magnetic" data-add="tradicional">Adicionar ao pedido</button>
+    </div>
+    <p class="ch-word" aria-hidden="true">Tradicional</p>
+    <span class="slot ch-slot" data-slot="T" aria-hidden="true"></span>
+    <p class="ch-spin" aria-hidden="true"><i></i>Role para girar a garrafa</p>
+  </div>
+</section>
+
+<!-- 4. VERDE DEFUMADA -->
+<section class="chapter ch-green" id="defumada" data-pose="defumada" data-flavor="defumada">
+  <div class="ch-pin">
+    <div class="ch-copy">
+      <p class="kick"><b>03</b>Verde Defumada</p>
+      <h2 class="h-lg">A nota defumada que acompanha o sabor da brasa.</h2>
+      <p class="ch-goes"><span>Vai bem com</span>Carnes na brasa, hambúrgueres e legumes grelhados.</p>
+      <div class="chips" role="group" aria-label="Pratos para a Verde Defumada">
+        <button type="button" aria-pressed="true" data-t="Brasa com brasa" data-p="A nota defumada da Verde Defumada acompanha o sabor da brasa. Pingue na carne fatiada.">Carnes na brasa</button>
+        <button type="button" aria-pressed="false" data-t="Direto da chapa" data-p="Algumas gotas da Defumada no hambúrguer, ou misturadas na maionese, dão aquele toque de brasa.">Hambúrgueres</button>
+        <button type="button" aria-pressed="false" data-t="Da grelha para a mesa" data-p="Finalize legumes grelhados com a Verde Defumada: o toque defumado faz a diferença.">Legumes grelhados</button>
+      </div>
+      <p class="pair" aria-live="polite"><b>Brasa com brasa</b>A nota defumada da Verde Defumada acompanha o sabor da brasa. Pingue na carne fatiada.</p>
+      <dl class="specs">
+        <div><dt>Volume</dt><dd>60 ml</dd></div>
+        <div><dt>Frasco</dt><dd>Vidro retornável</dd></div>
+        <div><dt>Código</dt><dd>0 602883 881709</dd></div>
+      </dl>
+      <button type="button" class="pill pill-light magnetic" data-add="defumada">Adicionar ao pedido</button>
+    </div>
+    <p class="ch-word" aria-hidden="true">Defumada</p>
+    <span class="slot ch-slot" data-slot="D" aria-hidden="true"></span>
+    <p class="ch-spin" aria-hidden="true"><i></i>Role para girar a garrafa</p>
+  </div>
+</section>
+
+<!-- 5. ALQUIMIA (manifesto) -->
+<section class="manifesto" id="alquimia" data-pose="off">
+  <p class="kick"><b>04</b>Nossa proposta</p>
+  <p class="mf-text" id="mfText">Uma pitada no preparo. Algumas gotas na finalização. A alquimia acontece no prato.</p>
+  <p class="mf-lead">Antigos alquimistas buscavam transformar o comum em ouro. Na cozinha, essa alquimia é mais simples: ervas, especiarias e pimentas dão aroma e personalidade ao prato. Do assado à brasa, algumas gotas transformam o sabor sem mudar o cardápio.</p>
+</section>
+
+<!-- 6. INGREDIENTES (sequência horizontal) -->
+<section class="ingr" id="ingredientes" data-pose="off">
+  <div class="ingr-scroll" id="ingrScroll">
+  <div class="ingr-pin">
+    <div class="ingr-track" id="ingrTrack">
+      <div class="ingr-title">
+        <p class="kick"><b>05</b>O que vai no frasco</p>
+        <h2 class="h-xl"><span class="ln">Três</span><span class="ln">ingredientes.</span><span class="ln red">Nenhum</span><span class="ln red">conservante.</span></h2>
+      </div>
+      <article class="ing">
+        <svg viewBox="0 0 200 200" aria-hidden="true">
+          <defs>
+            <linearGradient id="pg" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#ff3b1f"/><stop offset=".45" stop-color="#d80f04"/><stop offset="1" stop-color="#860000"/></linearGradient>
+            <linearGradient id="cg" x1="0" x2="1"><stop offset="0" stop-color="#3f9a36"/><stop offset="1" stop-color="#0d5a10"/></linearGradient>
+            <g id="pep"><path d="M100 54C113 56 119 72 117 98C115 128 107 154 99 178C94 160 87 129 85 99C83 73 88 56 100 54Z" fill="url(#pg)"/><path d="M93 72C90 92 91 120 96 144" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="3.2" stroke-linecap="round"/><path d="M88 58C93 47 108 47 113 58C107 63 94 63 88 58Z" fill="url(#cg)"/><path d="M100 50C100 37 104 27 113 20" fill="none" stroke="#2e7d2a" stroke-width="5" stroke-linecap="round"/></g>
+          </defs>
+          <use href="#pep" transform="rotate(-20 100 60) translate(-26 8) scale(.92)"/>
+          <use href="#pep" transform="rotate(18 100 60) translate(30 6) scale(.86)"/>
+          <use href="#pep"/>
+        </svg>
+        <p class="ing-n">01</p>
+        <h3>Pimenta-malagueta</h3>
+        <p>A estrela da casa, recebida in natura e transformada em molho sem perder o ardido vivo.</p>
+      </article>
+      <article class="ing">
+        <svg viewBox="0 0 200 200" aria-hidden="true">
+          <defs>
+            <radialGradient id="vg" cx=".42" cy=".38" r=".7"><stop offset="0" stop-color="#fff6df"/><stop offset=".55" stop-color="#f7d590"/><stop offset="1" stop-color="#d9962e"/></radialGradient>
+          </defs>
+          <path d="M100 26C122 60 148 92 148 126C148 154 126 176 100 176C74 176 52 154 52 126C52 92 78 60 100 26Z" fill="url(#vg)"/>
+          <path d="M100 26C122 60 148 92 148 126C148 154 126 176 100 176C74 176 52 154 52 126C52 92 78 60 100 26Z" fill="none" stroke="#b9781c" stroke-opacity=".55" stroke-width="2"/>
+          <path d="M74 112C72 96 82 80 92 68" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-opacity=".9"/>
+          <ellipse cx="120" cy="152" rx="13" ry="7" fill="#fff" opacity=".55" transform="rotate(-24 120 152)"/>
+        </svg>
+        <p class="ing-n">02</p>
+        <h3>Vinagre</h3>
+        <p>O equilíbrio ácido que abre o sabor da pimenta e deixa o molho leve.</p>
+      </article>
+      <article class="ing">
+        <svg viewBox="0 0 200 200" aria-hidden="true">
+          <defs>
+            <linearGradient id="sL" x1="0" x2="1"><stop offset="0" stop-color="#f3ead9"/><stop offset="1" stop-color="#e6d8be"/></linearGradient>
+            <linearGradient id="sR" x1="0" x2="1"><stop offset="0" stop-color="#d9c8a8"/><stop offset="1" stop-color="#c9b48f"/></linearGradient>
+          </defs>
+          <g><polygon points="119.9,62.0 132.0,69.0 132.0,83.0 119.9,76.0" fill="url(#sL)"/><polygon points="132.0,69.0 144.1,62.0 144.1,76.0 132.0,83.0" fill="url(#sR)"/><polygon points="132.0,55.0 144.1,62.0 132.0,69.0 119.9,62.0" fill="#fffdf8"/><polyline points="119.9,62.0 132.0,55.0 144.1,62.0" fill="none" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/></g>
+          <g><polygon points="75.6,84.0 86.0,90.0 86.0,102.0 75.6,96.0" fill="url(#sL)"/><polygon points="86.0,90.0 96.4,84.0 96.4,96.0 86.0,102.0" fill="url(#sR)"/><polygon points="86.0,78.0 96.4,84.0 86.0,90.0 75.6,84.0" fill="#fffdf8"/><polyline points="75.6,84.0 86.0,78.0 96.4,84.0" fill="none" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/></g>
+          <g><polygon points="101.2,104.0 122.0,116.0 122.0,140.0 101.2,128.0" fill="url(#sL)"/><polygon points="122.0,116.0 142.8,104.0 142.8,128.0 122.0,140.0" fill="url(#sR)"/><polygon points="122.0,92.0 142.8,104.0 122.0,116.0 101.2,104.0" fill="#fffdf8"/><polyline points="101.2,104.0 122.0,92.0 142.8,104.0" fill="none" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/></g>
+          <g><polygon points="52.0,118.0 78.0,133.0 78.0,163.0 52.0,148.0" fill="url(#sL)"/><polygon points="78.0,133.0 104.0,118.0 104.0,148.0 78.0,163.0" fill="url(#sR)"/><polygon points="78.0,103.0 104.0,118.0 78.0,133.0 52.0,118.0" fill="#fffdf8"/><polyline points="52.0,118.0 78.0,103.0 104.0,118.0" fill="none" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/></g>
+          <g><polygon points="132.7,138.0 150.0,148.0 150.0,168.0 132.7,158.0" fill="url(#sL)"/><polygon points="150.0,148.0 167.3,138.0 167.3,158.0 150.0,168.0" fill="url(#sR)"/><polygon points="150.0,128.0 167.3,138.0 150.0,148.0 132.7,138.0" fill="#fffdf8"/><polyline points="132.7,138.0 150.0,128.0 167.3,138.0" fill="none" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/></g>
+          <g><polygon points="72.8,140.0 104.0,158.0 104.0,194.0 72.8,176.0" fill="url(#sL)"/><polygon points="104.0,158.0 135.2,140.0 135.2,176.0 104.0,194.0" fill="url(#sR)"/><polygon points="104.0,122.0 135.2,140.0 104.0,158.0 72.8,140.0" fill="#fffdf8"/><polyline points="72.8,140.0 104.0,122.0 135.2,140.0" fill="none" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/></g>
+          <g><polygon points="42.4,150.0 58.0,159.0 58.0,177.0 42.4,168.0" fill="url(#sL)"/><polygon points="58.0,159.0 73.6,150.0 73.6,168.0 58.0,177.0" fill="url(#sR)"/><polygon points="58.0,141.0 73.6,150.0 58.0,159.0 42.4,150.0" fill="#fffdf8"/><polyline points="42.4,150.0 58.0,141.0 73.6,150.0" fill="none" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/></g>
+        </svg>
+        <p class="ing-n">03</p>
+        <h3>Sal</h3>
+        <p>Na medida para realçar: cada colher de sopa (10 g) tem 1 mg de sódio.</p>
+      </article>
+      <article class="ing ing-final">
+        <div class="ing-duo">
+          <img src="../assets/garrafa-tradicional.webp" alt="Garrafa da Pimenta da Boa Vermelha Tradicional, 60 ml" width="904" height="1280" loading="lazy" decoding="async">
+          <img src="../assets/garrafa-defumada.webp" alt="Garrafa da Pimenta da Boa Verde Defumada, 60 ml" width="904" height="1280" loading="lazy" decoding="async">
+        </div>
+        <p class="ing-n">=</p>
+        <h3>Pimenta da Boa</h3>
+        <ul class="nao">
+          <li><s>Conservantes químicos</s></li>
+          <li><s>Agentes artificiais</s></li>
+          <li><s>Glúten</s></li>
+        </ul>
+      </article>
+    </div>
+  </div>
+  </div>
+  <div class="facts">
+    <article class="fact"><span class="tag">Malagueta</span><h3>O que a malagueta traz</h3><p>A capsaicina é o composto responsável pela ardência. Em pequenas quantidades, a malagueta dá um toque picante a feijões, caldos e pescados.</p></article>
+    <article class="fact"><span class="tag">Você sabia?</span><h3>Vitamina C</h3><p>A malagueta fresca contém vitamina C. O processamento pode reduzir o teor presente no alimento final.</p></article>
+    <article class="fact fact-label">
+      <img src="../assets/rotulo-nutricional.webp" width="338" height="496" loading="lazy" decoding="async" alt="Rótulo da Pimenta da Boa. Informação Nutricional: porção de 10 g (1 colher de sopa); sódio: 1 mg (0% VD). Não contém quantidades significativas de carboidratos, gorduras totais, gorduras saturadas, gorduras trans e fibra alimentar. Ingredientes: pimenta-malagueta, vinagre e sal. Conservar em local fresco e arejado. 100% natural, produzido sem conservantes químicos e agentes artificiais. Agite antes de usar. Indústria brasileira. Sem glúten. Produto artesanal.">
+      <div><span class="tag">Tabela nutricional</span><h3>Leve no rótulo, forte no prato</h3><p>Informação igual para os dois sabores, com base numa dieta de 2.000 kcal ou 8.400 kJ.</p><p class="seals"><span>Sem glúten</span><span>Produto artesanal</span><span>100% natural</span><span>Indústria brasileira</span></p></div>
+    </article>
+    <p class="sources">Fontes: Ministério da Saúde · Embrapa Hortaliças · Horticultura Brasileira</p>
+  </div>
+</section>
+
+<!-- 7. DERRAME (interativo) -->
+<section class="derrame" id="derrame" data-pose="off">
+  <div class="dr-grid">
+    <div class="pour-ui">
+      <p class="kick"><b>06</b>Experimente aqui</p>
+      <h2 class="h-xl"><span class="ln">Algumas gotas</span><span class="ln red">na finalização.</span></h2>
+      <p class="lead">Segure o botão (ou toque e segure no prato) para derramar a Pimenta da Boa. Cada gota aumenta a ardência: até onde você vai?</p>
+      <div class="mini-toggle" role="group" aria-label="Sabor da garrafa">
+        <button type="button" data-flavor="tradicional" aria-pressed="true">Tradicional</button>
+        <button type="button" data-flavor="defumada" aria-pressed="false">Defumada</button>
+      </div>
+      <div class="pour-count">
+        <span class="num" id="pourN">0</span>
+        <span class="lbl"><span id="pourWord">gotas no prato</span><span class="lvl" id="pourLvl">Prato esperando</span></span>
+      </div>
+      <div class="pour-meter">
+        <div class="meter" aria-hidden="true"><i id="pourMeter"></i></div>
+        <div class="meter-scale" aria-hidden="true"><span>Suave</span><span>Marcante</span><span>Da Boa</span></div>
+      </div>
+      <p class="pour-tip" id="pourTip">Uma pitada no preparo, algumas gotas na finalização.</p>
+      <div class="pour-actions">
+        <button type="button" class="pill btn-pour" id="pourBtn" aria-pressed="false">Segure para derramar</button>
+        <button type="button" class="pill pill-ghost" id="pourReset">Limpar o prato</button>
+      </div>
+    </div>
+    <div class="pour-stage" id="pourStage" aria-label="Garrafa de Pimenta da Boa derramando gotas num prato">
+      <canvas id="pourCanvas" aria-hidden="true"></canvas>
+      <p class="pour-help" aria-hidden="true">Toque e segure</p>
+    </div>
+  </div>
+</section>
+
+<!-- 8. TEMPEROS -->
+<section class="temperos" id="temperos" data-pose="off">
+  <div class="tp-head">
+    <img class="tp-logo" src="../assets/logo-tempero.webp" alt="Tempero da Boa, artesanal" width="1204" height="1215" loading="lazy">
+    <div>
+      <p class="kick"><b>07</b>Sal temperado e temperos artesanais</p>
+      <h2 class="h-xl"><span class="ln">O sabor começa</span><span class="ln">na cozinha.</span></h2>
+    </div>
+  </div>
+  <figure class="tp-photo" id="tpPhoto">
+    <img src="../assets/temperos-embalagens.webp" alt="As quatro embalagens do Tempero da Boa: Carnes Vermelhas, Carnes Brancas, Sal de Ervas Defumado e Frutos do Mar" width="1622" height="969" loading="lazy" decoding="async">
+    <i class="spot" style="left:4%;width:23.4%"></i><i class="spot" style="left:27.2%;width:23.4%"></i><i class="spot" style="left:50.4%;width:23.4%"></i><i class="spot" style="left:73.4%;width:23.4%"></i>
+  </figure>
+  <ol class="tp-list" id="tpList">
+    <li><button type="button" data-spot="0" aria-pressed="false" style="--sw:#d0261c"><span class="n">01</span><b>Carnes vermelhas</b><span>Para cortes bovinos e churrasco.</span></button></li>
+    <li><button type="button" data-spot="1" aria-pressed="false" style="--sw:#8a2420"><span class="n">02</span><b>Carnes brancas</b><span>Para aves, marinadas e assados.</span></button></li>
+    <li><button type="button" data-spot="3" aria-pressed="false" style="--sw:#2457a8"><span class="n">03</span><b>Frutos do mar</b><span>Para camarões, peixes e grelhados.</span></button></li>
+    <li><button type="button" data-spot="2" aria-pressed="false" style="--sw:#7a4322"><span class="n">04</span><b>Sal de ervas defumado</b><span>Para finalizar legumes e carnes.</span></button></li>
+  </ol>
+  <p class="tp-foot">Quatro fórmulas da nossa alquimia para temperar, marinar ou finalizar. <b>Atendimento no atacado e no varejo.</b></p>
+</section>
+
+<!-- 9. VIDRO RETORNÁVEL -->
+<section class="sus" id="sustentabilidade" data-pose="off">
+  <p class="kick"><b>08</b>Sustentabilidade</p>
+  <h2 class="sus-h"><span class="ln">A pimenta fica.</span><span class="ln green">O frasco volta.</span></h2>
+  <div class="sus-grid">
+    <p class="lead">Já trocamos o PET pelo vidro: nossas garrafas são retornáveis e os frascos devolvidos são reutilizados. Não usamos mais frascos plásticos.</p>
+    <div class="sus-big"><small>Recompra</small><b><span>R$</span><em id="susNum">1,00</em></b><p>por frasco de vidro devolvido à Pimenta da Boa.</p></div>
+  </div>
+  <ol class="sus-steps">
+    <li><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M19 4h10v8l4 6v24a2 2 0 0 1-2 2H17a2 2 0 0 1-2-2V18l4-6Z" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><path d="M15 26h18" stroke="currentColor" stroke-width="2.5"/></svg><b>1. Use</b><span>pingue à vontade</span></li>
+    <li><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M40 24a16 16 0 1 1-4.7-11.3M40 8v10H30" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg><b>2. Devolva</b><span>o frasco de vidro</span></li>
+    <li><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 26l10 10L40 12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg><b>3. Reutilizamos</b><span>e o frasco volta</span></li>
+  </ol>
+  <ul class="sus-tags"><li>Vidro reciclável</li><li>Garrafa retornável</li><li>Sem frascos PET</li></ul>
+</section>
+
+<!-- 10. ORIGEM -->
+<section class="origem" id="origem" data-pose="off">
+  <div class="or-copy">
+    <p class="kick"><b>09</b>Da roça ao frasco</p>
+    <h2 class="h-xl"><span class="ln">De Montes Claros</span><span class="ln">para Nilópolis.</span></h2>
+    <p class="lead">A pimenta-malagueta chega in natura do norte de Minas Gerais. Na nossa cozinha em Nilópolis, na Baixada Fluminense, ela vira molho e é envasada lote a lote, com fabricação, validade e lote anotados em cada frasco.</p>
+    <ol class="or-steps">
+      <li><b>Colheita</b><span>Malagueta fresca, de produtora parceira em Montes Claros/MG.</span></li>
+      <li><b>Preparo</b><span>Preparo artesanal, sem adição de conservantes.</span></li>
+      <li><b>Envase</b><span>Frascos de vidro de 60 ml, fechados à mão em Nilópolis/RJ.</span></li>
+    </ol>
+  </div>
+  <figure class="or-map">
+    <svg viewBox="0 0 400 460" role="img" aria-label="Rota da pimenta de Montes Claros, MG, até Nilópolis, RJ">
+      <defs><pattern id="dots" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.4" fill="#014c04" opacity=".16"/></pattern></defs>
+      <rect width="400" height="460" fill="url(#dots)"/>
+      <path class="or-route-bg" d="M190 70 C 300 150, 120 210, 210 290 S 160 380, 150 395" fill="none" stroke="#c90002" stroke-opacity=".18" stroke-width="3" stroke-dasharray="7 9" stroke-linecap="round"/>
+      <path class="or-route" id="orRoute" pathLength="1" d="M190 70 C 300 150, 120 210, 210 290 S 160 380, 150 395" fill="none" stroke="#c90002" stroke-width="3.5" stroke-linecap="round"/>
+      <g transform="translate(190 70)"><circle r="16" fill="#c90002" opacity=".18"/><circle r="7" fill="#c90002"/></g>
+      <g transform="translate(150 395)"><circle r="16" fill="#c90002" opacity=".18"/><circle r="7" fill="#c90002"/></g>
+      <text x="212" y="64" class="or-city">Montes Claros</text><text x="212" y="84" class="or-uf">Minas Gerais</text>
+      <text x="172" y="390" class="or-city">Nilópolis</text><text x="172" y="410" class="or-uf">Rio de Janeiro</text>
+    </svg>
+  </figure>
+</section>
+
+<!-- 11. PEDIDO / COTAÇÃO -->
+<section class="pedido" id="pedido" data-pose="pedido">
+  <div class="pd-copy">
+    <p class="kick"><b>10</b>Vamos à mesa?</p>
+    <h2 class="h-xl"><span class="ln">Deixe o seu prato</span><span class="ln red">mais da boa.</span></h2>
+    <p class="lead">Solicite uma cotação para o seu estabelecimento ou monte o seu pedido. Atendemos no <b>atacado e no varejo</b>.</p>
+    <div class="channels">
+      <a class="channel magnetic" href="https://wa.me/5521983919300" target="_blank" rel="noopener"><small>WhatsApp</small><b>(21) 98391-9300</b><span aria-hidden="true">↗</span></a>
+      <a class="channel magnetic" href="https://instagram.com/pimentadaboaoficial" target="_blank" rel="noopener"><small>Instagram</small><b>@pimentadaboaoficial</b><span aria-hidden="true">↗</span></a>
+    </div>
+    <div class="pd-stand" aria-hidden="true"><span class="slot" data-slot="T"></span><span class="slot" data-slot="D"></span></div>
+  </div>
+  <form class="order" id="order" novalidate>
+    <h3>Pedido ou cotação</h3>
+    <div class="seg" role="radiogroup" aria-label="Para quem é o pedido">
+      <label><input type="radio" name="tipo" value="casa" checked><span>Para casa</span></label>
+      <label><input type="radio" name="tipo" value="estab"><span>Para meu estabelecimento</span></label>
+    </div>
+    <div class="order-item" data-k="tradicional">
+      <span class="sw red"></span><div><b>Vermelha Tradicional</b><small>60 ml</small></div>
+      <div class="qty"><button type="button" data-d="-1" aria-label="Menos Vermelha Tradicional">−</button><output id="q-tradicional" aria-live="polite">0</output><button type="button" data-d="1" aria-label="Mais Vermelha Tradicional">+</button></div>
+    </div>
+    <div class="order-item" data-k="defumada">
+      <span class="sw green"></span><div><b>Verde Defumada</b><small>60 ml</small></div>
+      <div class="qty"><button type="button" data-d="-1" aria-label="Menos Verde Defumada">−</button><output id="q-defumada" aria-live="polite">0</output><button type="button" data-d="1" aria-label="Mais Verde Defumada">+</button></div>
+    </div>
+    <fieldset class="temp-checks">
+      <legend>Temperos da Boa<small>Marque os que quiser incluir na conversa.</small></legend>
+      <div>
+        <label class="chk"><input type="checkbox" name="tempero" value="Carnes vermelhas"><span>Carnes vermelhas</span></label>
+        <label class="chk"><input type="checkbox" name="tempero" value="Carnes brancas"><span>Carnes brancas</span></label>
+        <label class="chk"><input type="checkbox" name="tempero" value="Frutos do mar"><span>Frutos do mar</span></label>
+        <label class="chk"><input type="checkbox" name="tempero" value="Sal de ervas defumado"><span>Sal de ervas defumado</span></label>
+      </div>
+    </fieldset>
+    <label class="f">Seu nome<input id="oName" autocomplete="name" placeholder="Como podemos te chamar?"></label>
+    <label class="f" id="oBizWrap" hidden>Estabelecimento<input id="oBiz" autocomplete="organization" placeholder="Restaurante, bar, mercado, empório…"></label>
+    <label class="f">Bairro e cidade<input id="oCity" autocomplete="address-level2" placeholder="Ex.: Centro, Nilópolis"></label>
+    <label class="f">Observação<textarea id="oNote" rows="2" placeholder="Quantidade para revenda, presente, retirada…"></textarea></label>
+    <p class="order-total" id="oTotal">Nenhum item ainda</p>
+    <div class="order-actions">
+      <a class="pill magnetic disabled" id="oSend" href="#" target="_blank" rel="noopener" aria-disabled="true">Enviar no WhatsApp</a>
+      <button type="button" class="pill pill-ghost" id="oCopy">Copiar mensagem</button>
+    </div>
+    <p class="order-msg" id="oMsg" role="status"></p>
+  </form>
+</section>
+
+<!-- 12. DÚVIDAS -->
+<section class="faq" id="duvidas" data-pose="off">
+  <div><p class="kick"><b>11</b>Dúvidas</p><h2 class="h-xl"><span class="ln">Perguntas que</span><span class="ln">sempre chegam.</span></h2></div>
+  <div class="acc" id="acc"></div>
+</section>
+
+</main>
+
+<footer class="ft" data-pose="off">
+  <div class="ft-top">
+    <p class="ft-claim">Sabor marcante.<br>Identidade brasileira.</p>
+    <a href="#pedido" class="pill pill-light magnetic">Solicitar cotação</a>
+  </div>
+  <div class="ft-grid">
+    <div><h4>Contato</h4><p><a href="https://wa.me/5521983919300" target="_blank" rel="noopener">WhatsApp (21) 98391-9300</a><br>SAC (21) 3743-2177<br><a href="https://instagram.com/pimentadaboaoficial" target="_blank" rel="noopener">@pimentadaboaoficial</a><br><a href="https://www.pimentadaboa.com.br">www.pimentadaboa.com.br</a></p></div>
+    <div><h4>Fábrica</h4><p>Fabricado e envasado por Pimenta da Boa®<br>Nilópolis/RJ · Brasil</p></div>
+    <div><h4>Empresa</h4><p>Produtos Família da Boa<br>CNPJ 37.909.119/0001-91<br>Inscrição Estadual 13620911</p></div>
+    <div><h4>Navegue</h4><p><a href="#sabores">Sabores</a> · <a href="#alquimia">Alquimia</a> · <a href="#derrame">Derrame</a> · <a href="#temperos">Temperos</a> · <a href="#sustentabilidade">Vidro retornável</a> · <a href="#pedido">Pedido</a> · <a href="#duvidas">Dúvidas</a></p></div>
+  </div>
+  <p class="ft-big" aria-hidden="true"><span>Da</span><span>Boa</span></p>
+  <div class="ft-legal">
+    <p>Pimenta da Boa® é marca registrada. © <span id="year">2026</span> Produtos Família da Boa — todos os direitos reservados.</p>
+    <a href="#inicio" class="to-top">Voltar ao topo <span aria-hidden="true">↑</span></a>
+  </div>
+</footer>
+
+<script src="../js/vendor/gsap.min.js"></script>
+<script src="../js/vendor/ScrollTrigger.min.js"></script>
+<script src="../js/vendor/lenis.min.js"></script>
+<script src="js/app.js"></script>
+<script src="../js/gargalo.js"></script>
+<script src="../js/pour.js"></script>
+<script type="module" src="js/stage.js"></script>
+</body>
+</html>

@@ -1,6 +1,7 @@
 // Pimenta derramando — interativo (canvas 2D)
-// Segure (mouse, toque, botão ou teclado) e a garrafa real (a foto inteira, sem recortes) inclina
-// sobre o prato; as gotas caem, espirram e formam uma poça. Cada gota sobe o medidor de ardência.
+// Segure (mouse, toque, botão ou teclado): a tampa desenrosca e fica no ar, a garrafa real (a foto inteira,
+// sem recortes) inclina sobre o prato, o molho desce pelo gargalo e as gotas saem pela boca, espirram e formam
+// uma poça. Ao soltar, a garrafa volta e a tampa desce e enrosca. Cada gota sobe o medidor de ardência.
 {
 const stageEl = document.getElementById('pourStage');
 const cv = document.getElementById('pourCanvas');
@@ -16,8 +17,9 @@ stageEl.parentElement.appendChild(live);
 
 /* fotos das garrafas (as mesmas do site, inteiras) */
 const IMG = { tradicional: new Image(), defumada: new Image() };
-IMG.tradicional.src = 'assets/garrafa-tradicional.webp';
-IMG.defumada.src = 'assets/garrafa-defumada.webp';
+const ASSETS = document.documentElement.dataset.assets || 'assets/';   // a versão 2 fica numa pasta ao lado
+IMG.tradicional.src = ASSETS + 'garrafa-tradicional.webp';
+IMG.defumada.src = ASSETS + 'garrafa-defumada.webp';
 const AX = 445.3, CY = 627.5, TOPY = 75, BH = 1105;   // eixo, centro e altura da garrafa na foto (px)
 const SAUCE = { base: '#f2280a', deep: '#b80f02', hi: 'rgba(255,190,160,.55)' }; // cor do molho medida na foto
 
@@ -75,9 +77,139 @@ function pose() {
   return { x: r.x + (q.x - r.x) * e, y: r.y + (q.y - r.y) * e - lift, a: q.a * Math.pow(Math.min(1, Math.max(0, p)), 1.15) + flick };
 }
 function tipOf(ps) {
-  const half = bottleH() * (CY - TOPY) / BH;
+  const half = bottleH() * (CY - (HAS_CAP && ct > 0 ? LIP : TOPY)) / BH;   // sem a tampa, a pimenta sai da boca
   const dx = Math.sin(ps.a), dy = -Math.cos(ps.a);
   return { x: ps.x + dx * half, y: ps.y + dy * half, dx, dy };
+}
+
+/* ---------- a tampa (mesma tampa da foto) e o gargalo de rosca que ela esconde ---------- */
+const PDB = window.PDB || {}, GG = PDB.GARGALO, RL = PDB.RELEVO;
+const HAS_CAP = !!(PDB.gargalo && PDB.relevo && GG && RL);
+const SEAT = 183.4, EDGE = 185.8, CR = 74.6, LIP = SEAT - 66, CAP_ROW = (TOPY + SEAT) / 2, NECK_END = 242;
+const smst = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+const seatY = dx => SEAT + (EDGE - SEAT) * smst(30, 66, Math.abs(dx));      // borda de baixo da tampa na foto
+const TAU = Math.PI * 2, TW_U = 1.1 * TAU, LIFT_T = 18.6 * 1.1, LIFT_P = 89;   // 1,1 volta de rosca; solta a 89 px
+const CT = { U: .32, P: .44, F: .8, CLEAR: .47 };   // desenrosca · puxa · voa (s); a garrafa só inclina depois da boca livre
+const HOVER = { x: .62, y: .11, a: -.08 };           // onde a tampa espera no ar (fração do quadro; longe da garrafa)
+const AXV = 27;                                      // o voo começa subindo pelo eixo (px da foto)
+const M_REL = 3 * AXV * (CT.P - CT.U) / ((CT.F - CT.P) * (LIFT_P - LIFT_T));
+const sine = u => -(Math.cos(Math.PI * u) - 1) / 2, io = u => (u < .5 ? 2 * u * u : 1 - (-2 * u + 2) ** 2 / 2);
+let ct = 0, hov = 0, spinH = 0, spin0 = 0, spinT = 0, closing = false, fill = 0, twPrev = 0;
+const CX0 = 365, CY0 = 69, CW = 161, CH = 123;       // recorte da tampa (px da foto)
+const NX0 = 385, NY0 = 183, NW = 121, NH = 61;       // gargalo (molho)
+const CAPA = {};
+function sauce(r, g, b) {                            // o molho dentro do vidro: cor do molho da foto, brilhos por cima
+  const k = smst(.9, 1, (.3 * r + .59 * g + .11 * b) / 255) * .7;
+  return [r * (.96 + (1 - .96) * k), g * (.08 + (1 - .08) * k), b * (.012 + (1 - .012) * k)];
+}
+function capAssets(f) {
+  if (f in CAPA) return CAPA[f];
+  const img = IMG[f]; if (!img.complete || !img.naturalWidth) return null;
+  try {
+    const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d', { willReadFrequently: true })]; };
+    // tampa solta: só os pixels acima da borda
+    const [cv, cx] = mk(CW, CH);
+    cx.drawImage(img, CX0, CY0, CW, CH, 0, 0, CW, CH);
+    const id = cx.getImageData(0, 0, CW, CH), d = id.data;
+    for (let y = 0; y < CH; y++) for (let x = 0; x < CW; x++) {
+      const m = Math.max(0, Math.min(1, seatY(CX0 + x + .5 - AX) - (CY0 + y + .5) + .5));
+      d[(y * CW + x) * 4 + 3] *= m;
+    }
+    cx.putImageData(id, 0, 0);
+    // relevo em espiral (gira com a tampa; a luz da foto fica)
+    const rel = PDB.relevo(img), rw = rel.width, rh = rel.height;
+    const rd = rel.getContext('2d').getImageData(0, 0, rw, rh).data, det = new Float32Array(rw * rh * 3);
+    for (let j = 0; j < rw * rh; j++) for (let c = 0; c < 3; c++) det[j * 3 + c] = (rd[j * 4 + c] - 128) / 2;
+    // molho no gargalo: pixels do vidro da foto pintados com o molho, só dentro do furo
+    const [nf, nx] = mk(NW, NH), [tc, tx] = mk(NW + 12, NH);
+    tx.drawImage(img, NX0 - 6, NY0, NW + 12, NH, 0, 0, NW + 12, NH);
+    const src = tx.getImageData(0, 0, NW + 12, NH).data, nid = nx.createImageData(NW, NH), no = nid.data;
+    for (let y = 0; y < NH; y++) for (let x = 0; x < NW; x++) {
+      const X = NX0 + x + .5, Y = NY0 + y + .5, dx = X - AX, si = (y * (NW + 12) + x + 6) * 4;
+      const inside = src[si - 20 + 3] / 255 * (src[si + 20 + 3] / 255);
+      const m = (1 - smst(50, 58, Math.abs(dx))) * inside * (Y >= seatY(dx) ? 1 : 0) * (1 - smst(240.5, 243, Y));
+      const [r, g, b] = sauce(src[si], src[si + 1], src[si + 2]), o = (y * NW + x) * 4;
+      no[o] = r; no[o + 1] = g; no[o + 2] = b; no[o + 3] = m * 255;
+    }
+    nx.putImageData(nid, 0, 0);
+    // gargalo de rosca e o funil do redutor de gotas com o fio de molho
+    const fin = PDB.gargalo(img), fw = fin.width, fh = fin.height;
+    const fd = fin.getContext('2d').getImageData(0, 0, fw, fh).data, [ff, fx] = mk(fw, fh), fid = fx.createImageData(fw, fh), fo = fid.data;
+    for (let y = 0; y < fh; y++) for (let x = 0; x < fw; x++) {
+      const X = GG.X0 + (x + .5) / GG.S, Y = GG.Y0 + (y + .5) / GG.S, i = (y * fw + x) * 4;
+      const w = 6 + 44 * smst(LIP + 46, SEAT + 1, Y);
+      const m = smst(LIP + 1, LIP + 3, Y) * (1 - smst(w, w + 5, Math.abs(X - AX))) * .9 * fd[i + 3] / 255;
+      const [r, g, b] = sauce(fd[i], fd[i + 1], fd[i + 2]);
+      fo[i] = r; fo[i + 1] = g; fo[i + 2] = b; fo[i + 3] = m * 255;
+    }
+    fx.putImageData(fid, 0, 0);
+    // corpo sem a tampa: recorte pela borda de baixo dela
+    const body = new Path2D(); body.moveTo(-10, 1290); body.lineTo(-10, seatY(-10 - AX));
+    for (let x = -10; x <= 914; x += 2) body.lineTo(x, seatY(x - AX));
+    body.lineTo(914, 1290); body.closePath();
+    return CAPA[f] = { cv, cx, id, base: new Uint8ClampedArray(d), det, rw, rh, nf, fin, ff, body, tw: 0, twB: 0 };
+  } catch (e) { console.warn('tampa solta indisponível', e); return CAPA[f] = null; }
+}
+// gira o relevo em espiral da tampa: a faixa de reflexo da esquerda mostra o desenho de outro ângulo; muito rápido, borra
+function twistCap(A, tw, twB) {
+  if (Math.abs(A.tw - tw) < 1e-4 && Math.abs(A.twB - twB) < 1e-4) return;
+  A.tw = tw; A.twB = twB;
+  const PA = Math.asin((RL.x0 - AX) / CR), W = Math.PI / 8, d = A.id.data, fade = .25 - smst(.15, .6, twB) * .21;
+  const detAt = (xs, y, c) => {                      // relevo na coluna xs (interpolado) da linha y
+    const u = Math.max(0, Math.min(A.rw - 1.001, xs - RL.x0 - .5)), i0 = u | 0, t = u - i0, r = (y - RL.y0) * A.rw;
+    return A.det[(r + i0) * 3 + c] * (1 - t) + A.det[(r + i0 + 1) * 3 + c] * t;
+  };
+  for (let y = RL.y0 + 4; y < RL.y1 - 4; y++) {
+    const ry = smst(RL.y0 + 4, RL.y0 + 12, y + .5) * (1 - smst(RL.y1 - 12, RL.y1 - 4, y + .5));
+    for (let x = RL.x0; x < RL.x1; x++) {
+      const ph = Math.asin((x + .5 - AX) / CR), bm = ry * smst(PA, PA + .07, ph) * (1 - smst(PA + W - .07, PA + W, ph));
+      const o = ((y - CY0) * CW + x - CX0) * 4;
+      for (let c = 0; c < 3; c++) {
+        let acc = 0;
+        if (bm > 0) for (let k = 0; k < 4; k++) {
+          const a = ph - tw - twB * (k / 3 - .5) - PA, m2 = ((a % (2 * W)) + 2 * W) % (2 * W);
+          acc += detAt(AX + CR * Math.sin(PA + W - Math.abs(m2 - W)), y, c);
+        }
+        d[o + c] = A.base[o + c] + bm * (acc * fade - detAt(x + .5, y, c));
+      }
+    }
+  }
+  A.cx.putImageData(A.id, 0, 0, RL.x0 - CX0, RL.y0 - CY0, RL.x1 - RL.x0, RL.y1 - RL.y0);
+}
+// ponto da foto (px) -> quadro, com a garrafa na pose ps
+function onBottle(ps, X, Y) {
+  const k = bottleH() / BH, lx = (X - AX) * k, ly = (Y - CY) * k, c = Math.cos(ps.a), s = Math.sin(ps.a);
+  return { x: ps.x + lx * c - ly * s, y: ps.y + lx * s + ly * c };
+}
+// pose da tampa (centro, ângulo, giro, quanto subiu) para a pose ps da garrafa
+function capPose(ps) {
+  let lift = 0, free = 0;
+  if (ct < CT.U) lift = LIFT_T * sine(ct / CT.U);
+  else if (ct < CT.P) { const u = (ct - CT.U) / (CT.P - CT.U); lift = LIFT_T + (LIFT_P - LIFT_T) * (u * u * (3 - 2 * u) + (u * u * u - u * u) * M_REL); }
+  else { lift = LIFT_P; free = (ct - CT.P) / (CT.F - CT.P); }
+  const tw = TW_U * sine(Math.min(1, ct / CT.U)) + spinH;
+  if (reduced) { const c = onBottle(ps, AX, CAP_ROW); return { x: c.x, y: c.y, a: ps.a, tw: 0, lift: 0, alpha: 1 - smst(0, CT.CLEAR, ct) }; }
+  const D = onBottle(ps, AX, CAP_ROW - lift);
+  if (!free) return { x: D.x, y: D.y, a: ps.a, tw, lift, alpha: 1 };
+  const C1 = onBottle(ps, AX, CAP_ROW - lift - AXV), r = Math.min(1, hov / .7);
+  const H = { x: HOVER.x * S, y: HOVER.y * S + Math.sin(hov * 2.6) * .006 * S * r, a: HOVER.a + Math.sin(hov * 1.9 + .6) * .03 * r };
+  const u = free, v = 1 - u, b0 = v * v * v, b1 = 3 * v * v * u, b2 = 1 - b0 - b1, e = io(u);
+  return { x: b0 * D.x + b1 * C1.x + b2 * H.x, y: b0 * D.y + b1 * C1.y + b2 * H.y, a: ps.a + (H.a - ps.a) * e, tw, lift, alpha: 1 };
+}
+function stepCap(dt) {
+  if (!HAS_CAP) return;
+  const rate = reduced ? 2.5 : 1;
+  if (pouring) { closing = false; ct = Math.min(CT.F, ct + dt * rate); }
+  else if (ct > 0 && (ct <= CT.CLEAR || (p < .04 && Math.abs(pv) < .4))) {   // só fecha com a garrafa de volta em pé
+    if (!closing && ct >= CT.F) { closing = true; spin0 = spinH; spinT = Math.round(spin0 / (Math.PI / 4)) * (Math.PI / 4); }
+    ct = Math.max(0, ct - dt * rate);
+  }
+  if (ct >= CT.F) { hov += dt; if (pouring && !reduced) spinH += dt * .9 * Math.min(1, hov / .8); }
+  else if (closing) spinH = spinT + (spin0 - spinT) * Math.max(0, (ct - CT.P) / (CT.F - CT.P));   // volta a um ângulo que casa com a foto
+  if (ct === 0) { hov = 0; closing = false; }
+  // o molho desce para o gargalo com a boca para baixo e volta quando a garrafa fica em pé
+  const c = Math.cos(pose().a);
+  if (c < -.25) fill = Math.min(1, fill + dt / .22); else if (c > -.05) fill = Math.max(0, fill - dt / .4);
 }
 
 /* ---------- desenho ---------- */
@@ -151,11 +283,28 @@ function drawPool(pl, a) {
 }
 function drawBottle(ps) {
   const img = IMG[flavor]; if (!img.complete || !img.naturalWidth) return;
-  const k = bottleH() / BH;
+  const k = bottleH() / BH, A = HAS_CAP && ct > 0 ? capAssets(flavor) : null, cp = A ? capPose(ps) : null;
   ctx.save();
-  ctx.translate(ps.x, ps.y); ctx.rotate(ps.a);
-  ctx.drawImage(img, -AX * k, -CY * k, img.naturalWidth * k, img.naturalHeight * k); // a foto inteira, sem cortar
+  ctx.translate(ps.x, ps.y); ctx.rotate(ps.a); ctx.scale(k, k); ctx.translate(-AX, -CY);
+  const front = NECK_END - (NECK_END - (A ? LIP + 2 : EDGE)) * smst(0, 1, fill);
+  const inFill = draw => { if (fill < .001) return; ctx.save(); ctx.beginPath(); ctx.rect(-10, front, 924, NECK_END + 2 - front); ctx.clip(); draw(); ctx.restore(); };
+  if (!A || (cp.lift < .5 && cp.alpha >= 1)) ctx.drawImage(img, 0, 0);    // a foto inteira, sem cortar (tampa no lugar)
+  else {
+    // tampa fora: o gargalo de rosca aparece; o corpo é a foto sem a tampa, recortada pela borda dela
+    ctx.drawImage(A.fin, GG.X0, GG.Y0, GG.X1 - GG.X0, GG.Y1 - GG.Y0);
+    inFill(() => ctx.drawImage(A.ff, GG.X0, GG.Y0, GG.X1 - GG.X0, GG.Y1 - GG.Y0));
+    ctx.save(); ctx.clip(A.body); ctx.drawImage(img, 0, 0); ctx.restore();
+  }
+  if (A) inFill(() => ctx.drawImage(A.nf, NX0, NY0));
   ctx.restore();
+  if (A && cp.alpha > .004) {
+    const twB = Math.min(1, Math.abs(cp.tw - twPrev)); twPrev = cp.tw;
+    if (!reduced) twistCap(A, cp.tw, twB);
+    ctx.save(); ctx.globalAlpha = cp.alpha;
+    ctx.translate(cp.x, cp.y); ctx.rotate(cp.a); ctx.scale(k, k);
+    ctx.drawImage(A.cv, CX0 - AX, CY0 - CAP_ROW);
+    ctx.restore();
+  }
 }
 function drawDrop(x, y, r, vx, vy) {
   const sp = Math.hypot(vx, vy), st = Math.min(2.2, 1 + sp / (S * 1.4));
@@ -236,12 +385,13 @@ function spawnDrop(ps) {
 }
 function step(dt) {
   // mola da inclinação
-  const target = pouring ? 1 : 0;
+  stepCap(dt);
+  const target = pouring && (!HAS_CAP || ct >= CT.CLEAR) ? 1 : 0;   // inclina depois que a tampa saiu da boca
   const kS = 38, dS = 11;
   pv += ((target - p) * kS - pv * dS) * dt; p += pv * dt;
   flickV += (-flick * 300 - flickV * 18) * dt; flick += flickV * dt;
   const ps = pose();
-  if (pouring && p > .86) {
+  if (pouring && p > .86 && (!HAS_CAP || fill > .85)) {   // pinga quando o molho chegou na boca
     if (!forming) { nextDrop -= dt; if (nextDrop <= 0) forming = { r: 0, R: rnd(.011, .016) * S, t: 0 }; }
     else { forming.t += dt; forming.r = forming.R * Math.min(1, forming.t / .13); if (forming.t > rnd(.13, .2)) { spawnDrop(ps); nextDrop = rnd(.05, .14); } }
   } else if (forming && !pouring) { forming.r *= .8; if (forming.r < .5) forming = null; }
@@ -266,7 +416,7 @@ function step(dt) {
   for (let i = steam.length - 1; i >= 0; i--) { const s = steam[i]; s.y += s.vy * dt; s.x += Math.sin((s.y + s.k * 50) * .05) * .3; s.a -= dt * .7; if (s.a <= 0) steam.splice(i, 1); }
   if (wipe > 0) { wipe = Math.min(1, wipe + dt * 3); if (wipe >= 1) { splats.length = 0; steam.length = 0; wipe = 0; } }
 }
-function idle() { return !pouring && Math.abs(p) < .002 && Math.abs(pv) < .002 && !drops.length && !splashes.length && !forming && !steam.length && !wipe && splats.every(s => Math.abs(s.T - s.R) < .05) && Math.abs(flick) < .0005; }
+function idle() { return !pouring && ct === 0 && fill === 0 && Math.abs(p) < .002 && Math.abs(pv) < .002 && !drops.length && !splashes.length && !forming && !steam.length && !wipe && splats.every(s => Math.abs(s.T - s.R) < .05) && Math.abs(flick) < .0005; }
 function loop(now) {
   const dt = Math.min(.033, (now - lastT) / 1000 || .016); lastT = now;
   step(dt); draw(dt);
@@ -312,7 +462,7 @@ btn.addEventListener('keyup', e => { if (e.key === ' ' || e.key === 'Enter') { e
 btn.addEventListener('blur', () => { if (keyHeld) { keyHeld = false; stop(); } });
 btn.addEventListener('click', e => {
   if (pressedByPointer || keyHeld) { pressedByPointer = false; return; }
-  start(); setTimeout(stop, 900);           // ativação sem segurar: uma pequena dose
+  start(); setTimeout(stop, HAS_CAP ? 1700 : 900);   // ativação sem segurar: abre, uma pequena dose e fecha
 });
 resetBtn.addEventListener('click', () => {
   stop(); drops.length = 0; splashes.length = 0; forming = null;
@@ -320,7 +470,10 @@ resetBtn.addEventListener('click', () => {
   count = 0; lastLvl = -1; maxHit = false; updateUI(); live.textContent = 'Prato limpo.'; kick();
 });
 window.addEventListener('flavor', e => { flavor = e.detail; if (!running) draw(0); });
-for (const k in IMG) IMG[k].addEventListener('load', () => { if (!running) draw(0); });
+for (const k in IMG) IMG[k].addEventListener('load', () => {
+  if (!running) draw(0);
+  if (HAS_CAP) (window.requestIdleCallback || setTimeout)(() => capAssets(k));   // prepara a tampa solta sem travar nada
+});
 new IntersectionObserver(([en]) => { inView = en.isIntersecting; if (inView) { draw(0); kick(); } else stop(); }, { rootMargin: '100px' }).observe(stageEl);
 updateUI(); lastLvl = 0;
 draw(0);
